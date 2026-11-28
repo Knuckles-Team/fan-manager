@@ -8,7 +8,7 @@ connector records.
 
 from typing import Any
 
-from fan_manager import fleet, ipmi
+from fan_manager import fleet, ipmi, ipmi_inventory
 from fan_manager.kg_ingest import parse_sensor_list
 
 
@@ -34,6 +34,38 @@ def _write_guard(
 
 class IpmiApi:
     """The BMC operations of a Dell PowerEdge server, over ``ipmitool``."""
+
+    def inventory(self, host: str | None = None, credential_ref: str = "") -> dict[str, Any]:
+        """Controller facts in the ``inventory-probe-management/v1`` shape.
+
+        Composes four reads: ``mc info``, ``lan print``, the chassis power status and the sensor
+        list. ``credential_ref`` resolves through the SDK credential resolver into the target
+        user and password. An unreachable controller returns ``{schema, reachable: false}``. The
+        payload never carries a credential.
+        """
+        target = None
+        if host:
+            user, password = "root", ""
+            if credential_ref:
+                from scion_sdk.credentials.resolution import resolve_secret_reference
+
+                user, password = ipmi_inventory.split_credential(
+                    resolve_secret_reference(credential_ref)
+                )
+            target = _target(host, user, password)
+        info = ipmi.mc("info", target=target)
+        if info.get("status") != 200:
+            return ipmi_inventory.unreachable()
+        lan = ipmi.lan("print", target=target)
+        power = ipmi.power("status", target=target)
+        sensors = ipmi.sensors("list", target=target)
+        return ipmi_inventory.build(
+            mc_info=str(info.get("response") or ""),
+            lan_print=str(lan.get("response") or ""),
+            power_status=str(power.get("response") or ""),
+            sensor_list=str(sensors.get("response") or ""),
+            host=host,
+        )
 
     def power_status(
         self,

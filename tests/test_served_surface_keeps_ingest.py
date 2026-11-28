@@ -44,7 +44,7 @@ def test_sdk_floor_is_declared_for_the_split_surface():
     )
     floor = max(Version(s.version) for s in requirement.specifier if s.operator == ">=")
     assert floor >= Version("0.9.0")
-    assert requirement.specifier.contains("0.11.2")
+    assert requirement.specifier.contains("0.14.0")
 
 
 @pytest.mark.spec("CONN-FAN-MANAGER-R001.4")
@@ -62,4 +62,4 @@ def test_client_lists_ingest_tools_through_the_real_server():
 
     names = asyncio.run(listed())
     assert {"fan_ingest_telemetry_temperature", "fan_ingest_telemetry_sensors"} <= names
-    assert len(names) == 35
+    assert len(names) == 36

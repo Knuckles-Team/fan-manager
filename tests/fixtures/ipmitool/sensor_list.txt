@@ -1,0 +1,105 @@
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Ambient Temp     | 20.000     | degrees C  | ok    | na        | 3.000     | 8.000     | 42.000    | 47.000    | na        
+Planar Temp      | na         |            | na    | na        | 3.000     | 8.000     | 92.000    | 97.000    | na        
+CMOS Battery     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+VCORE PG         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+VCORE PG         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+0.75 VTT CPU2 PG | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+0.75 VTT CPU1 PG | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+IOH THERMTRIP    | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+1.5V PG          | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.8V PG          | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+3.3V PG          | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+5V PG            | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+MEM PG           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+MEM PG           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+VTT PG           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+VTT PG           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+0.9V PG          | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.8 PLL  PG      | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.8 PLL PG       | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+8.0 V PG         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.1 V PG         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.0 LOM PG       | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+1.0 AUX PG       | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+PFault Fail Safe | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+1.05 V PG        | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Heatsink Pres    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+iDRAC6 Ent Pres  | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+USB Cable Pres   | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Stor Adapt Pres  | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Riser2 Pres      | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Riser1 Pres      | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+FAN 1 RPM        | 2160.000   | RPM        | ok    | na        | 720.000   | na        | na        | na        | na        
+FAN 2 RPM        | 2160.000   | RPM        | ok    | na        | 720.000   | na        | na        | na        | na        
+FAN 3 RPM        | 2160.000   | RPM        | ok    | na        | 720.000   | na        | na        | na        | na        
+FAN 4 RPM        | 2160.000   | RPM        | ok    | na        | 720.000   | na        | na        | na        | na        
+FAN 5 RPM        | 2280.000   | RPM        | ok    | na        | 720.000   | na        | na        | na        | na        
+Presence         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Presence         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Presence         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Presence         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Presence         | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Status           | 0x80       | discrete   | 0x8080| na        | na        | na        | na        | na        | na        
+Status           | 0x80       | discrete   | 0x8080| na        | na        | na        | na        | na        | na        
+Status           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Current          | 0.880      | Amps       | ok    | na        | na        | na        | na        | na        | na        
+Current          | 0.880      | Amps       | ok    | na        | na        | na        | na        | na        | na        
+Voltage          | 118.000    | Volts      | ok    | na        | na        | na        | na        | na        | na        
+Voltage          | 118.000    | Volts      | ok    | na        | na        | na        | na        | na        | na        
+Status           | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Riser Config     | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+OS Watchdog      | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+SEL              | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Intrusion        | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+PS Redundancy    | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Fan Redundancy   | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+CPU Temp Interf  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+System Level     | 217.000    | Watts      | ok    | na        | na        | na        | 917.000   | 966.000   | na        
+Power Optimized  | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Drive            | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Cable SAS A      | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+Cable SAS B      | 0x1        | discrete   | 0x0180| na        | na        | na        | na        | na        | na        
+DKM Status       | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+ECC Corr Err     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+ECC Uncorr Err   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+I/O Channel Chk  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+PCI Parity Err   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+PCI System Err   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+SBE Log Disabled | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Logging Disabled | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Unknown          | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+CPU Protocol Err | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+CPU Bus PERR     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+CPU Init Err     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+CPU Machine Chk  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory Spared    | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory Mirrored  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory RAID      | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory Added     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory Removed   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Memory Cfg Err   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem Redun Gain   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+PCIE Fatal Err   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Chipset Err      | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Err Reg Pointer  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem ECC Warning  | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem CRC Err      | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+USB Over-current | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+POST Err         | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Hdwr version err | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem Overtemp     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem Fatal SB CRC | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Mem Fatal NB CRC | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+OS Watchdog Time | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Non Fatal PCI Er | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Fatal IO Error   | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+MSR Info Log     | na         | discrete   | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+Temp             | na         |            | na    | na        | na        | na        | na        | na        | na        
+ROMB Battery     | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        
+vFlash           | 0x0        | discrete   | 0x0080| na        | na        | na        | na        | na        | na        

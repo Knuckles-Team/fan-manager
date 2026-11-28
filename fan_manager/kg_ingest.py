@@ -15,6 +15,7 @@ import logging
 import time
 from typing import Any
 
+from scion_sdk.machine import MachineKeyRefused, observes_machine
 from scion_sdk.ingest import (
     KnowledgeIngest,
     SourceStream,
@@ -67,6 +68,19 @@ def _host_and_controller(
     rels: list[dict[str, Any]] = [
         {"source": cid, "target": hid, "relationship": "controlsHost"}
     ]
+    if host:
+        try:
+            link = observes_machine(hid, "host", host)
+        except MachineKeyRefused:
+            logger.debug("no machine link: the BMC address is not a valid host key")
+        else:
+            rels.append(
+                {
+                    "source": link.source,
+                    "target": link.target,
+                    "relationship": link.relationship,
+                }
+            )
     return entities, rels
 
 

@@ -18,6 +18,7 @@
       "fan_manager_get_temp",
       "fan_manager_ipmi_chassis_identify",
       "fan_manager_ipmi_chassis_set_boot_device",
+      "fan_manager_ipmi_inventory",
       "fan_manager_ipmi_lan_print",
       "fan_manager_ipmi_lan_set",
       "fan_manager_ipmi_mc_info",

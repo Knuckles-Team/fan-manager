@@ -1,0 +1,3 @@
+Inlet Temp       | 21.000     | degrees C  | ok    | na        | -7.000    | 3.000     | 42.000    | 47.000    | na
+Exhaust Temp     | 33.000     | degrees C  | ok    | na        | 0.000     | 3.000     | 75.000    | 80.000    | na
+Fan1 RPM         | 5000.000   | RPM        | ok    | na        | 600.000   | 840.000   | na        | na        | na

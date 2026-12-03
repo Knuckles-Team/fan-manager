@@ -432,7 +432,7 @@ CONTRACTS = (
     ),
     ToolUseContract(
         task="maintain-bmc-controller",
-        description="Read the management controller, self-test it and reset it when needed.",
+        description="Read the management controller and its inventory facts, self-test it and reset it when needed.",
         steps=(
             ToolStep(
                 tool="fan_manager_ipmi_mc_info",
@@ -444,6 +444,20 @@ CONTRACTS = (
                 result=(
                     "response",
                     "status",
+                ),
+            ),
+            ToolStep(
+                tool="fan_manager_ipmi_inventory",
+                params=(
+                    "host",
+                    "credential_ref",
+                ),
+                result=(
+                    "schema",
+                    "reachable",
+                    "controller",
+                    "power",
+                    "thermal_critical",
                 ),
             ),
             ToolStep(
@@ -639,6 +653,7 @@ LINKS = (
         task="maintain-bmc-controller",
         tools=(
             "fan_manager_ipmi_mc_info",
+            "fan_manager_ipmi_inventory",
             "fan_manager_ipmi_mc_selftest",
             "fan_manager_ipmi_mc_reset_warm",
             "fan_manager_ipmi_mc_reset_cold",

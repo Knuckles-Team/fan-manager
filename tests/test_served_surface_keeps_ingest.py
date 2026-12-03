@@ -62,4 +62,4 @@ def test_client_lists_ingest_tools_through_the_real_server():
 
     names = asyncio.run(listed())
     assert {"fan_ingest_telemetry_temperature", "fan_ingest_telemetry_sensors"} <= names
-    assert len(names) == 35
+    assert len(names) == 36

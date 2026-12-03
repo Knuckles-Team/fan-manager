@@ -51,7 +51,7 @@ No unknowns. Each row names the code it touches.
 
 ### Interfaces and data model
 
-The served set holds 39 tools: the temperature tools, the fan-control tools, the IPMI tools, and the two ingest tools.
+The served set holds 36 tools: the temperature tools, the fan-control tools, the IPMI tools, and the two ingest tools.
 The package requires `scion-sdk[mcp]>=0.9.0,<0.10.0`.
 
 ### Node endpoints and aggregation (R002, R003)
@@ -66,7 +66,7 @@ The connector keeps `FAN_MANAGER_HOSTS` as the node names (the same names the de
 parallel. A headless Service over host-network daemon pods gives no per-pod name, so it adds no endpoint the connector
 could address; the node address is the per-node endpoint.
 
-- Read tools keep their names and schemas. The served tool count stays 39, so the pack does not change.
+- Read tools keep their names and schemas. The served tool count is 36, so the pack does not change.
 - `fan_manager_get_temp` and every IPMI read called without `host` return `{"response": {<node>: <answer>}, "nodes", "nodes_ok"}`.
 - The node endpoint serves `GET` only. Its operation set names no write. Writes need an explicit out-of-band `host` and
   BMC credentials, as before.

@@ -6,10 +6,63 @@ fields and credentials are resolved by the runtime and never persisted in
 connector records.
 """
 
+import json
+import re
 from typing import Any
+
+from scion_sdk.credentials.references import SecretReferenceError
+from scion_sdk.credentials.resolution import resolve_secret_reference
+from scion_sdk.credentials.resolver import CredentialUnavailableError
 
 from fan_manager import fleet, ipmi
 from fan_manager.kg_ingest import parse_sensor_list
+
+#: The schema of the arbora management-controller inventory probe.
+INVENTORY_SCHEMA = "inventory-probe-management/v1"
+_CRITICAL_SENSOR_STATUS = frozenset({"cr", "nr"})
+_MAC_RE = re.compile(r"^[0-9a-f]{2}(:[0-9a-f]{2}){5}$")
+
+
+def _credentials(credential_ref: str) -> tuple[str, str | None]:
+    """Resolve a credential reference into ``(user, password)``.
+
+    The referenced secret is a JSON object with ``user`` and ``password``, or
+    ``user:password``. An empty reference means an in-band read with no login.
+    """
+    if not credential_ref:
+        return "root", None
+    secret = resolve_secret_reference(credential_ref)
+    try:
+        parsed = json.loads(secret)
+    except ValueError:
+        user, _, password = secret.partition(":")
+        return user or "root", password or None
+    if not isinstance(parsed, dict):
+        raise CredentialUnavailableError("credential has no user and password")
+    return str(parsed.get("user") or "root"), parsed.get("password") or None
+
+
+def _field(text: str, label: str) -> str | None:
+    """The value of the ``label : value`` line of an ipmitool report."""
+    for line in text.splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key.strip().casefold() == label.casefold():
+            return value.strip() or None
+    return None
+
+
+def _controller_mac(lan_text: str) -> str | None:
+    mac = (_field(lan_text, "MAC Address") or "").casefold()
+    return mac if _MAC_RE.fullmatch(mac) else None
+
+
+def _power_state(power_text: str) -> str:
+    match = re.search(r"power is (on|off)", power_text or "", re.IGNORECASE)
+    return match.group(1).lower() if match else "unknown"
+
+
+def _text(result: dict[str, Any]) -> str:
+    return str(result.get("response") or "") if result.get("status") == 200 else ""
 
 
 def _target(host: str | None, user: str, password: str | None) -> dict[str, Any] | None:
@@ -367,6 +420,47 @@ class IpmiApi:
             return fleet.read_all("mc_selftest")
         return ipmi.mc("selftest", target=_target(host, user, password))
 
+    def inventory(
+        self,
+        host: str | None = None,
+        credential_ref: str = "",
+    ) -> dict[str, Any]:
+        """Read the management controller facts for the inventory build (read-only).
+
+        Composes controller info, the LAN print, the chassis power state and the
+        sensor list into the ``inventory-probe-management/v1`` payload. The
+        credential reference is resolved here and never returned. An unreachable
+        controller returns ``{"schema": ..., "reachable": false}``.
+        """
+        unreachable: dict[str, Any] = {"schema": INVENTORY_SCHEMA, "reachable": False}
+        try:
+            user, password = _credentials(credential_ref)
+        except (SecretReferenceError, CredentialUnavailableError, TypeError):
+            return unreachable
+        target = _target(host, user, password)
+        info = ipmi.mc("info", target=target)
+        if info.get("status") != 200:
+            return unreachable
+        lan = _text(ipmi.lan("print", target=target))
+        power = _power_state(_text(ipmi.power("status", target=target)))
+        sensors = parse_sensor_list(_text(ipmi.sensors("full", target=target)))
+        info_text = _text(info)
+        return {
+            "schema": INVENTORY_SCHEMA,
+            "reachable": True,
+            "controller": {
+                "id": _controller_mac(lan),
+                "address": _field(lan, "IP Address") or host,
+                "firmware_version": _field(info_text, "Firmware Revision"),
+                "model": _field(info_text, "Product Name"),
+            },
+            "power": power,
+            "thermal_critical": any(
+                str(sensor.get("status") or "").casefold() in _CRITICAL_SENSOR_STATUS
+                for sensor in sensors
+            ),
+        }
+
     def send_raw(
         self,
         data: str,
@@ -378,3 +472,7 @@ class IpmiApi:
         if refusal := _write_guard(host, user, password):
             return refusal
         return ipmi.raw(data, target=_target(host, user, password))
+
+
+# The inventory read changes nothing: declare it so the served tool is read-only.
+IpmiApi.inventory.__http_method__ = "GET"  # type: ignore[attr-defined]

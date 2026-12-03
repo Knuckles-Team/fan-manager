@@ -1,0 +1,6 @@
+Set in Progress         : Set Complete
+IP Address Source       : Static Address
+IP Address              : 192.0.2.40
+Subnet Mask             : 255.255.255.0
+MAC Address             : 18:66:DA:AB:CD:EF
+Default Gateway IP      : 192.0.2.1

@@ -11,18 +11,29 @@ ingestion helper. Node ids follow ``fan:<class>:<extId>`` and each entity's
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
+from pathlib import Path
 from typing import Any
 
 from scion_sdk.ingest import (
+    ContractSource,
     KnowledgeIngest,
     SourceStream,
 )
 
 logger = logging.getLogger("fan_manager.kg")
 
-STREAM = SourceStream.for_package(__package__.split(".")[0], "fan")
+#: The local declaration the engine must have accepted: the connector's mappings.
+_DECLARATION = Path(__file__).parent / "ontology" / "mappings" / "source.yaml"
+
+#: The contract every binding of this connector runs under; its digest is the
+#: SHA-256 of the shipped mapping declaration, so a changed declaration is
+#: refused (``contract_not_accepted``) until the engine accepts the new one.
+CONTRACT = ContractSource(digest=hashlib.sha256(_DECLARATION.read_bytes()).hexdigest())
+
+STREAM = SourceStream.for_package(__package__.split(".")[0], "fan", CONTRACT)
 
 
 def _now() -> str:

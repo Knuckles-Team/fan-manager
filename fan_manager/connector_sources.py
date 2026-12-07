@@ -7,6 +7,7 @@ Served live as ``connector://resources``. Regenerate by editing the declarations
 from __future__ import annotations
 
 from scion_sdk.ingest.live_declaration import source_meta
+from scion_sdk.machine import OBSERVES_RELATION
 
 SOURCES = (
     source_meta(
@@ -76,7 +77,7 @@ SCHEMA_MAPPINGS = {
     },
     "ManagedHost": {
         "field_sets": ["fields_1"],
-        "ontology_class": "Server",
+        "ontology_class": "Machine",
     },
     "SensorReading": {
         "field_sets": ["fields_1"],
@@ -129,6 +130,7 @@ RESOURCES = (
         "id_prefix": "managedhost",
         "label": "Managed Host",
         "name": "ManagedHost",
+        "relations": [OBSERVES_RELATION],
     },
     {
         "id_prefix": "sensorreading",

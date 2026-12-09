@@ -10,14 +10,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
-
-rdflib = pytest.importorskip("rdflib")
-from rdflib import URIRef  # noqa: E402
-from rdflib.namespace import OWL, RDF, RDFS  # noqa: E402
+import rdflib
+from medulla import engine as _real_engine
+from rdflib import URIRef
+from rdflib.namespace import OWL, RDFS
 from scion_sdk.ingest import AcceptedContract, KnowledgeIngest
 from scion_sdk.machine import OBSERVES_RELATION
 from scion_sdk.manifest.sources import ResourceSpec
@@ -30,11 +31,7 @@ from fan_manager.kg_ingest import (
 
 pytestmark = pytest.mark.spec("CONN-FAN-MANAGER-R006.1")
 
-from pathlib import Path  # noqa: E402
-
-ONTOLOGY = (
-    Path(__file__).resolve().parents[1] / "fan_manager" / "ontology" / "fan.ttl"
-)
+ONTOLOGY = Path(__file__).resolve().parents[1] / "fan_manager" / "ontology" / "fan.ttl"
 
 CORE = "https://knuckles-team.github.io/ontology/core#"
 PACK = "https://knuckles-team.github.io/ontology/connector/fan-control#"
@@ -46,8 +43,6 @@ _READINGS = [{"celsius": 63.0, "status": 200}]
 
 
 # --- the engine anchor contract, pinned like the SDK's own test does ---------
-
-from medulla import engine as _real_engine  # noqa: E402
 
 
 def _reference_ref(kind: str, raw: str) -> str:
@@ -137,9 +132,7 @@ async def test_managed_host_rolls_up_and_ingest_observes_the_host_key(
 
     # 3. The ingest links the host record to the engine-owned key anchor of
     # its BMC address; the anchor id follows the machine-observer contract.
-    result = await ingest_temperature_readings(
-        _READINGS, host=BMC_HOST, ingest=service
-    )
+    result = await ingest_temperature_readings(_READINGS, host=BMC_HOST, ingest=service)
     assert result["nodes"] > 0
     request = transport.requests[-1]
     observes = [
@@ -149,9 +142,10 @@ async def test_managed_host_rolls_up_and_ingest_observes_the_host_key(
     ]
     assert len(observes) == 1
     assert observes[0].source.record_id == f"fan:host:{BMC_HOST}"
-    expected_anchor = "urn:machine-key:host:" + hashlib.sha256(
-        f"host\n{BMC_HOST}".encode()
-    ).hexdigest()[:32]
+    expected_anchor = (
+        "urn:machine-key:host:"
+        + hashlib.sha256(f"host\n{BMC_HOST}".encode()).hexdigest()[:32]
+    )
     assert observes[0].target.record_id == expected_anchor
 
     # 4. A refused key (placeholder) skips the link; the records are still
@@ -162,6 +156,8 @@ async def test_managed_host_rolls_up_and_ingest_observes_the_host_key(
     assert result["nodes"] > 0
     request = transport.requests[-1]
     assert not [
-        relation for relation in request.relationships if _rel_name(relation) == "observes"
+        relation
+        for relation in request.relationships
+        if _rel_name(relation) == "observes"
     ]
     assert len(request.records) >= 3

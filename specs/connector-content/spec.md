@@ -1,5 +1,7 @@
 # CONN-FAN-MANAGER-CONNECTOR-CONTENT — The connector serves its packaged content
 
+Part: conn.infra.fan-manager — fan-manager
+
 Owner: fan-manager. Cross-repo IDs: `SCION-CONNECTOR-CONTROL-R071`, `SCION-CONNECTOR-CONTROL-R073`.
 
 ## Purpose and user stories

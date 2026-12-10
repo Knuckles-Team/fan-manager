@@ -83,7 +83,7 @@ def _kg_record_thermal_sample(temperature: Any, fan_level: int) -> None:
             _FAN_MODE,
             n,
         )
-    except Exception as e:  # noqa: BLE001 — ingestion is best-effort, never fatal
+    except Exception as e:  # ingestion is best-effort, never fatal
         logger.debug("KG trend ingest skipped: error_type=%s", type(e).__name__)
 
 
@@ -119,7 +119,7 @@ class SubprocessCommandRunner:
 
     def run(self, argv: list[str], *, check: bool = True) -> str:
         # Fixed argv, shell=False: no user input reaches the command line.
-        completed = subprocess.run(  # nosec B603 - fixed argv, no shell, no user input
+        completed = subprocess.run(  # fixed argv, no shell, no user input
             argv,
             capture_output=True,
             text=True,
@@ -401,7 +401,7 @@ def load_fan_policy(
     try:
         with open(path, encoding="utf-8") as f:
             data = json.load(f)
-    except Exception:  # noqa: BLE001 — unreadable/invalid policy file → safe fallback
+    except Exception:  # unreadable/invalid policy file → safe fallback
         return defaults
     host = host or os.getenv("FAN_MANAGER_HOST") or os.uname().nodename
     pol = data.get(host) or data.get("*") or {}

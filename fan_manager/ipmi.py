@@ -62,7 +62,7 @@ def _exec(
         out = runner.run(argv, check=check)
         _log.info("ipmi ok: %s", cmd)
         return {"response": out.strip(), "command": cmd, "status": 200}
-    except Exception as e:  # noqa: BLE001 — surface as a typed result, never raise
+    except Exception as e:  # surface as a typed result, never raise
         _log.error("ipmi failed: %s", e)
         return {
             "response": None,

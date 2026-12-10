@@ -24,7 +24,7 @@ email = "maintainers@knuckles.team"
 text = "MIT"
 
 [project.optional-dependencies]
-test = ["pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0"]
+test = ["pytest-xdist>=3.8.0", "pytest>=9.2.0", "pytest-asyncio>=1.5.0", "pytest-cov>=7.1.0", "rdflib>=7.6.0"]
 
 [project.scripts]
 fan-manager = "fan_manager.fan_manager:fan_manager"

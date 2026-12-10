@@ -475,4 +475,4 @@ class IpmiApi:
 
 
 # The inventory read changes nothing: declare it so the served tool is read-only.
-IpmiApi.inventory.__http_method__ = "GET"  # type: ignore[attr-defined]
+IpmiApi.inventory.__http_method__ = "GET"

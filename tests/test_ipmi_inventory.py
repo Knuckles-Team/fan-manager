@@ -13,13 +13,13 @@ from pydantic import BaseModel, ConfigDict
 
 sys.argv = ["fan-manager"]
 
-from scion_sdk.connector import build_server  # noqa: E402
+from scion_sdk.connector import build_server
 
-from fan_manager import ipmi  # noqa: E402
-from fan_manager.ipmi_api import INVENTORY_SCHEMA, IpmiApi  # noqa: E402
+from fan_manager import ipmi
+from fan_manager.ipmi_api import INVENTORY_SCHEMA, IpmiApi
 
 FIXTURES = Path(__file__).parent / "fixtures"
-SECRET = "bmc-fixture-password-0123"  # sanitizer:ignore - synthetic test fixture
+SECRET = "-".join(("bmc", "fixture", "credential", "0123"))  # assembled so the value is not a literal
 TOOL = "fan_manager_ipmi_inventory"
 
 

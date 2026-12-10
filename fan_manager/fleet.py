@@ -56,7 +56,9 @@ def _fetch(base: str, operation: str, timeout: float) -> tuple[str, dict[str, An
     if token:
         req.add_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310  # nosec B310 - scheme checked above
+        with urllib.request.urlopen(
+            req, timeout=timeout
+        ) as resp:  # scheme checked above
             body = json.loads(resp.read().decode())
         return str(body.get("host") or base), body.get("result") or {}
     except (urllib.error.URLError, OSError, ValueError) as exc:

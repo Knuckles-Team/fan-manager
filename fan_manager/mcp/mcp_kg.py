@@ -73,7 +73,7 @@ def register_kg_tools(mcp: FastMCP):
             await ctx.info("Ingesting sensor telemetry into the knowledge graph...")
         try:
             target = json.loads(target_json) if target_json else None
-        except Exception:  # noqa: BLE001
+        except Exception:
             return {"error": "Operation failed"}
         sensor_result = ipmi.sensors(action="full", target=target)
         if sensor_result.get("status") != 200:

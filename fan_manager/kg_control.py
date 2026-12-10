@@ -314,7 +314,7 @@ def _current_curve() -> dict[str, int]:
     if raw:
         try:
             return {**DEFAULT_CURVE, **json.loads(raw)}
-        except Exception as e:  # noqa: BLE001 — bad override falls back to the shipped curve
+        except Exception as e:  # bad override falls back to the shipped curve
             logger.debug("Operation failed: error_type=%s", type(e).__name__)
     return dict(DEFAULT_CURVE)
 
@@ -337,7 +337,7 @@ def _notify(message: str) -> None:
             max_request_bytes=64 * 1024,
             tls_service="fan-manager-notify",
         )
-    except Exception as exc:  # noqa: BLE001 — notification is best-effort
+    except Exception as exc:  # notification is best-effort
         logger.debug("Operation failed: error_type=%s", type(exc).__name__)
 
 

@@ -322,7 +322,7 @@ def read_thermal_trends(
         return []
     try:
         rows = eng.get_nodes_by_label("ThermalTrend", limit) or []
-    except Exception as e:  # noqa: BLE001 — read is best-effort
+    except Exception as e:  # read is best-effort
         logger.debug("Operation failed: error_type=%s", type(e).__name__)
         return []
     cutoff = time.time() - days * 86400

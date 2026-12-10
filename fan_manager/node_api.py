@@ -67,7 +67,7 @@ class _Handler(BaseHTTPRequestHandler):
     node: str = ""
     operations: dict[str, Callable[[], dict[str, Any]]] = READ_OPERATIONS
 
-    def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+    def log_message(self, format: str, *args: Any) -> None:
         _log.debug("node-api %s", format % args)
 
     def _send(self, code: int, body: dict[str, Any]) -> None:
@@ -95,7 +95,7 @@ class _Handler(BaseHTTPRequestHandler):
         got = self.headers.get("Authorization", "")
         return hmac.compare_digest(got, f"Bearer {self.token}")
 
-    def do_GET(self) -> None:  # noqa: N802
+    def do_GET(self) -> None:
         path = self.path.split("?", 1)[0].rstrip("/")
         if path == "/health":
             self._send(200, {"status": "ok", "host": self.node or node_name()})
@@ -117,7 +117,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _refuse(self) -> None:
         self._send(405, {"error": "the node endpoint is read-only"})
 
-    do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = _refuse  # noqa: N815
+    do_POST = do_PUT = do_PATCH = do_DELETE = do_HEAD = do_OPTIONS = _refuse
 
 
 def make_server(

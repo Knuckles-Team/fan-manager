@@ -22,6 +22,7 @@ from scion_sdk.ingest import (
     KnowledgeIngest,
     SourceStream,
 )
+from scion_sdk.machine import MachineKeyRefused, observes_machine
 
 logger = logging.getLogger("fan_manager.kg")
 
@@ -78,6 +79,25 @@ def _host_and_controller(
     rels: list[dict[str, Any]] = [
         {"source": cid, "target": hid, "relationship": "controlsHost"}
     ]
+    # The ingested host's BMC address is a machine key: the host record links
+    # to the engine-owned machine-key anchor (kind "host"). A refused key
+    # (malformed, placeholder, empty) skips the link; the records are still
+    # written. The anchor derivation lives in the engine wheel; a wheel that
+    # does not export it yet leaves the link unbuilt rather than failing the
+    # ingest.
+    if host:
+        try:
+            link = observes_machine(hid, "host", host)
+        except (MachineKeyRefused, AttributeError):
+            pass
+        else:
+            rels.append(
+                {
+                    "source": link.source,
+                    "target": link.target,
+                    "relationship": "observes",
+                }
+            )
     return entities, rels
 
 

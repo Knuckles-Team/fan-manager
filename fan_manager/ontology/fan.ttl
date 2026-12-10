@@ -232,8 +232,8 @@
     entries — federated into the scion-sdk knowledge-graph hub.""" .
 
 # connector-surface core roll-up
-<https://knuckles-team.github.io/ontology/connector/fan-control#ManagedHost> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Server> .
-<https://knuckles-team.github.io/ontology/connector/fan-control#FanController> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#ConfigurationItem> .
+<https://knuckles-team.github.io/ontology/connector/fan-control#ManagedHost> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Machine> .
+<https://knuckles-team.github.io/ontology/connector/fan-control#FanController> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#ManagementController> .
 <https://knuckles-team.github.io/ontology/connector/fan-control#Fan> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#ConfigurationItem> .
 <https://knuckles-team.github.io/ontology/connector/fan-control#TemperatureReading> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Observation> .
 <https://knuckles-team.github.io/ontology/connector/fan-control#SensorReading> rdfs:subClassOf <https://knuckles-team.github.io/ontology/core#Observation> .

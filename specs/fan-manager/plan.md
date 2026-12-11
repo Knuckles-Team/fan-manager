@@ -52,7 +52,7 @@ No unknowns. Each row names the code it touches.
 ### Interfaces and data model
 
 The served set holds 36 tools: the temperature tools, the fan-control tools, the IPMI tools, and the two ingest tools.
-The package requires `scion-sdk[mcp]>=0.9.0,<0.10.0`.
+The package requires `scion-sdk[mcp]>=0.16.0,<0.17`.
 
 ### Node endpoints and aggregation (R002, R003)
 

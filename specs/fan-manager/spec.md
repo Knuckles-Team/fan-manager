@@ -84,3 +84,28 @@ The connector must serve the telemetry ingest operations as typed tools beside t
 | FR-003 | `CONN-FAN-MANAGER-R003` | [plan.md](plan.md) | T-003 | [test-spec.md](test-spec.md) |
 | FR-004 | `CONN-FAN-MANAGER-R004` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
 | FR-005 | `CONN-FAN-MANAGER-R005` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+
+## Cross-connector use cases
+
+The fan-manager managed host class joins with the classes other fleet connectors serve through the shared host key of the workload inventory link. Each competency question joins it with the classes of at least two other fleet connectors.
+
+### CQ-1 Which hosts that fan-manager cools are the same machine as the hosts that systems-manager inspects and ansible-tower-mcp targets?
+
+- Join keys: host:{fqdn} from the BMC host name, lower-case, trailing dot removed (contract workload-inventory-link); the host name that systems-manager and ansible-tower-mcp report carries the same key
+- OWL: ManagedHost hasLinkKey LinkKey; HardwareNode hasLinkKey LinkKey; Host hasLinkKey LinkKey; the symmetric derived property sameHost joins every record that shares the key node
+- SHACL: every managed host with a usable host name carries one hasLinkKey whose key starts with host:
+- UQL: SELECT ?m ?o WHERE { ?m a :ManagedHost ; core:sameHost ?o . ?o a :HardwareNode }
+
+### CQ-2 Which thermal anomalies of fan-manager occur on hosts that container-manager-mcp schedules containers on and portainer-agent manages?
+
+- Join keys: host:{fqdn} from the BMC host name, the node host name of container-manager-mcp and the endpoint host name of portainer-agent
+- OWL: ThermalAnomaly affectsHost ManagedHost; ManagedHost hasLinkKey LinkKey; SwarmNode hasLinkKey LinkKey; EndpointGroup hasLinkKey LinkKey; sameHost is derived over the shared key node
+- SHACL: two records with the same key node name the same lower-case fully qualified host
+- UQL: SELECT ?a ?n WHERE { ?a :affectsHost ?m . ?m core:sameHost ?n . ?n a :SwarmNode }
+
+### CQ-3 Which fan speed settings were applied to machines that frigate-mcp and home-assistant-agent also report?
+
+- Join keys: host:{fqdn} from the BMC host name; the device hardware address or host of frigate-mcp and home-assistant-agent
+- OWL: FanSpeedSetting appliedToHost ManagedHost; ManagedHost hasLinkKey LinkKey; sameHost is derived over the shared key node
+- SHACL: a host name that is no host name is refused for that edge and counted, never failing the ingestion
+- UQL: SELECT ?s ?o WHERE { ?s :appliedToHost ?m . ?m core:sameHost ?o }

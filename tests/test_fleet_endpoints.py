@@ -129,9 +129,7 @@ def test_connector_routes_inband_ipmi_reads(nodes, monkeypatch):
         return {"status": 200, "response": "oob-sdr"}
 
     monkeypatch.setattr(ipmi, "_exec", fake_exec)
-    oob = IpmiApi().sensors_list(
-        host="bmc.example", user="operator", password="x"
-    )
+    oob = IpmiApi().sensors_list(host="bmc.example", user="operator", password="x")
     assert oob == {"status": 200, "response": "oob-sdr"}
     assert calls == [
         (
@@ -177,7 +175,11 @@ def test_connector_never_fans_out_writes(nodes, monkeypatch):
     monkeypatch.setattr(
         ipmi,
         "_exec",
-        lambda runner, target, args, **_: {"status": 200, "target": target, "args": args},
+        lambda runner, target, args, **_: {
+            "status": 200,
+            "target": target,
+            "args": args,
+        },
     )
     result = IpmiApi().power_off(host="bmc.example", user="operator", password="x")
     assert result == {

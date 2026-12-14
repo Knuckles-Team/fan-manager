@@ -22,6 +22,15 @@ from scion_sdk.ingest import (
     KnowledgeIngest,
     SourceStream,
 )
+from scion_sdk.links import (
+    HAS_LINK_KEY,
+    LINK_KEY_NODE_TYPE,
+    LinkContractError,
+    declaration_problem,
+    get_contract,
+    key_node_id,
+    normalize_key,
+)
 from scion_sdk.machine import MachineKeyRefused, observes_machine
 
 logger = logging.getLogger("fan_manager.kg")
@@ -99,6 +108,47 @@ def _host_and_controller(
                 }
             )
     return entities, rels
+
+
+#: The link contract a managed host takes part in, as a peer.
+LINK_CONTRACT = "workload-inventory-link"
+
+
+async def ingest_host_link(
+    host: str | None,
+    *,
+    ingest: KnowledgeIngest | None = None,
+) -> dict[str, int]:
+    """Write the shared host key of the managed host and its ``hasLinkKey`` edge.
+
+    The key is the contract's own normalization of the BMC host name. A host
+    that is no usable key (a placeholder, a non-network host) is refused for
+    this edge alone and counted; no host writes nothing.
+    """
+    if not host:
+        return {"nodes": 0, "edges": 0, "link_refusals": 0}
+    problem = declaration_problem(LINK_CONTRACT, "peer", "ManagedHost", HAS_LINK_KEY)
+    if problem is not None:
+        raise problem
+    contract = get_contract(LINK_CONTRACT)
+    try:
+        key = normalize_key(contract, host)
+    except LinkContractError:
+        return {"nodes": 0, "edges": 0, "link_refusals": 1}
+    node_id = key_node_id(contract, key)
+    result = await STREAM.entities(
+        [
+            {
+                "id": node_id,
+                "node_type": LINK_KEY_NODE_TYPE,
+                "contract": contract.name,
+                "key": key,
+            }
+        ],
+        [{"source": _host_id(host), "target": node_id, "relationship": HAS_LINK_KEY}],
+        ingest=ingest,
+    )
+    return {**(result or {}), "link_refusals": 0}
 
 
 async def ingest_temperature_readings(

@@ -19,7 +19,9 @@ from fan_manager import ipmi
 from fan_manager.ipmi_api import INVENTORY_SCHEMA, IpmiApi
 
 FIXTURES = Path(__file__).parent / "fixtures"
-SECRET = "-".join(("bmc", "fixture", "credential", "0123"))  # assembled so the value is not a literal
+SECRET = "-".join(
+    ("bmc", "fixture", "credential", "0123")
+)  # assembled so the value is not a literal
 TOOL = "fan_manager_ipmi_inventory"
 
 

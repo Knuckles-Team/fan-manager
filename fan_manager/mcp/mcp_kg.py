@@ -17,6 +17,7 @@ from pydantic import Field
 from fan_manager import ipmi
 from fan_manager.fan_manager import get_temp
 from fan_manager.kg_ingest import (
+    ingest_host_link,
     ingest_sensor_readings,
     ingest_temperature_readings,
     parse_sensor_list,
@@ -47,7 +48,11 @@ def register_kg_tools(mcp: FastMCP):
         if reading.get("status") != 200:
             return {"read": reading, "ingested": None}
         result = await ingest_temperature_readings([reading], host=host)
-        return {"read": 1, "ingested": result}
+        return {
+            "read": 1,
+            "ingested": result,
+            "host_link": await ingest_host_link(host),
+        }
 
     @mcp.tool(tags={"kg"})
     async def fan_ingest_telemetry_sensors(
@@ -80,4 +85,8 @@ def register_kg_tools(mcp: FastMCP):
             return {"read": sensor_result, "ingested": None}
         records = parse_sensor_list(sensor_result.get("response") or "")
         result = await ingest_sensor_readings(records, host=host)
-        return {"read": len(records), "ingested": result}
+        return {
+            "read": len(records),
+            "ingested": result,
+            "host_link": await ingest_host_link(host),
+        }

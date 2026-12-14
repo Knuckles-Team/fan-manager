@@ -65,20 +65,22 @@ def test_kg_thermal_trend_aggregates_not_per_sample(monkeypatch):
     monkeypatch.setenv("FAN_MANAGER_KG_AGGREGATE_S", "3600")
     monkeypatch.setattr(fm, "_FAN_MODE", "manual")
     fm._thermal_buf.clear()
-    fm._thermal_last_flush[0] = _t.time()  # "just flushed" -> the next few only accumulate
+    fm._thermal_last_flush[0] = (
+        _t.time()
+    )  # "just flushed" -> the next few only accumulate
 
     for temp, fan in [(50.0, 10), (60.0, 20), (70.0, 30)]:
         fm._kg_record_thermal_sample(temp, fan)
-    assert captured == []               # NOT ingested per-sample
+    assert captured == []  # NOT ingested per-sample
     assert len(fm._thermal_buf) == 3
 
-    fm._thermal_last_flush[0] = 0.0      # window elapsed -> distill on the next sample
+    fm._thermal_last_flush[0] = 0.0  # window elapsed -> distill on the next sample
     fm._kg_record_thermal_sample(80.0, 40)
-    assert len(captured) == 1            # exactly ONE trend written
+    assert len(captured) == 1  # exactly ONE trend written
     trend = captured[0]
     assert trend["min_temp"] == 50.0 and trend["max_temp"] == 80.0
     assert trend["avg_temp"] == 65.0 and trend["samples"] == 4
-    assert fm._thermal_buf == []         # window reset after distill
+    assert fm._thermal_buf == []  # window reset after distill
 
 
 def test_kg_ingest_disabled_is_noop(monkeypatch):

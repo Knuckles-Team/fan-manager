@@ -27,4 +27,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T021 [US1] CONN-FAN-MANAGER-R006.2 Controller inventory tool.
 - [ ] T022 [US1] CONN-FAN-MANAGER-R006.3 Wiring.
 - [ ] T023 [US1] CONN-FAN-MANAGER-R006.4 Hot-path proof: the served tool returns the schema.
-- [x] T024 [US1] CONN-FAN-MANAGER-R007 Serve the scion-sdk 0.16 line: move the pin, relock, and bind the test.
+- [x] T024 [US1] CONN-FAN-MANAGER-R007 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
+- [ ] T025 [US1] CONN-FAN-MANAGER-R008 Emit the peer edge of the workload-inventory link for the managed host and bind the tests.

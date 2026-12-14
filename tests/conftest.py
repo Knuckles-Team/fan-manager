@@ -47,6 +47,8 @@ def mock_hardware():
 
     with (
         patch("fan_manager.fan_manager.shutil.which", side_effect=fake_which) as which,
-        patch("fan_manager.fan_manager.subprocess.run", side_effect=fake_run) as run,
+        patch(
+            "fan_manager.fan_manager.subprocess.run", side_effect=fake_run
+        ) as run,
     ):
         yield {"which": which, "run": run}

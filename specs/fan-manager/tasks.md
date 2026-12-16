@@ -29,3 +29,5 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T023 [US1] CONN-FAN-MANAGER-R006.4 Hot-path proof: the served tool returns the schema.
 - [x] T024 [US1] CONN-FAN-MANAGER-R007 Serve the scion-sdk 0.17 line: move the pin, relock, and bind the test.
 - [ ] T025 [US1] CONN-FAN-MANAGER-R008 Emit the peer edge of the workload-inventory link for the managed host and bind the tests.
+- [ ] T026 [US1] CONN-FAN-MANAGER-R009 Commit the narration source (docs/video/script.json + scene.json) and the scene content digest record.
+- [ ] T027 [US1] CONN-FAN-MANAGER-R010 Bind the contract test, embed the video by release asset URL in README.md and keep the digest record in step with the sources.

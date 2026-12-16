@@ -109,3 +109,5 @@ The fan-manager managed host class joins with the classes other fleet connectors
 - OWL: FanSpeedSetting appliedToHost ManagedHost; ManagedHost hasLinkKey LinkKey; sameHost is derived over the shared key node
 - SHACL: a host name that is no host name is refused for that edge and counted, never failing the ingestion
 - UQL: SELECT ?s ?o WHERE { ?s :appliedToHost ?m . ?m core:sameHost ?o }
+
+Cross-repo ID: PIPE-PAGES-R071 (pipelines' video hosting rule — the release-asset publication of CONN-FAN-MANAGER-R010; it resolves against pipelines' main when its hosting PR merges).

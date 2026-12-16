@@ -1,0 +1,37 @@
+{
+  "topic": "fan-manager — the connector serves its packaged content",
+  "voice": "af_heart",
+  "speed": 165,
+  "sentences": [
+    {
+      "beat": "hook",
+      "source": "README.md",
+      "text": "Temperature-Driven Curve: Logarithmic CPU-temperature-to-fan-speed scaling with configurable min/max bounds and intensity."
+    },
+    {
+      "beat": "framing",
+      "source": "README.md",
+      "text": "fan-manager serves its domain over MCP as an agent-connector-sdk connector."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Consolidated Action-Routed MCP Tools: Two togglable tool modules (temperature, fan-control) minimize token overhead in LLM contexts."
+    },
+    {
+      "beat": "tools",
+      "source": "README.md",
+      "text": "Fail-Safe Defaults: On a temperature read error during automatic control, the fans default to maximum."
+    },
+    {
+      "beat": "connect",
+      "source": "README.md",
+      "text": "This repository features a fully integrated Pydantic AI Graph Agent."
+    },
+    {
+      "beat": "start",
+      "source": "README.md",
+      "text": "Environment Variables: MCP_ENABLED_TOOLS / MCP_DISABLED_TOOLS, MCP_ENABLED_TAGS / MCP_DISABLED_TAGS."
+    }
+  ]
+}

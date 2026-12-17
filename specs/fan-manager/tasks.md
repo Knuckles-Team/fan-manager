@@ -29,3 +29,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T023 [US1] CONN-FAN-MANAGER-R006.4 Hot-path proof: the served tool returns the schema.
 - [x] T024 [US1] CONN-FAN-MANAGER-R007 Run on the scion-sdk the connector declares: bind the installed-version test.
 - [ ] T025 [US1] CONN-FAN-MANAGER-R008 Emit the peer edge of the workload-inventory link for the managed host and bind the tests.
+- [ ] T026 [US1] CONN-FAN-MANAGER-R009 Every hand-written tool states its effect: read, write or destructive.

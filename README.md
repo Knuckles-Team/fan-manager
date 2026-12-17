@@ -1,509 +1,89 @@
 # Fan Manager
-## CLI | MCP | Agent
 
-![PyPI - Version](https://img.shields.io/pypi/v/fan-manager)
-![MCP Server](https://badge.mcpx.dev?type=server 'MCP Server')
-![PyPI - Downloads](https://img.shields.io/pypi/dd/fan-manager)
-![GitHub Repo stars](https://img.shields.io/github/stars/Knuckles-Team/fan-manager)
-![GitHub forks](https://img.shields.io/github/forks/Knuckles-Team/fan-manager)
-![GitHub contributors](https://img.shields.io/github/contributors/Knuckles-Team/fan-manager)
-![PyPI - License](https://img.shields.io/pypi/l/fan-manager)
-![GitHub](https://img.shields.io/github/license/Knuckles-Team/fan-manager)
-![GitHub last commit (by committer)](https://img.shields.io/github/last-commit/Knuckles-Team/fan-manager)
-![GitHub pull requests](https://img.shields.io/github/issues-pr/Knuckles-Team/fan-manager)
-![GitHub closed pull requests](https://img.shields.io/github/issues-pr-closed/Knuckles-Team/fan-manager)
-![GitHub issues](https://img.shields.io/github/issues/Knuckles-Team/fan-manager)
-![GitHub top language](https://img.shields.io/github/languages/top/Knuckles-Team/fan-manager)
-![GitHub language count](https://img.shields.io/github/languages/count/Knuckles-Team/fan-manager)
-![GitHub repo size](https://img.shields.io/github/repo-size/Knuckles-Team/fan-manager)
-![GitHub repo file count (file type)](https://img.shields.io/github/directory-file-count/Knuckles-Team/fan-manager)
-![PyPI - Wheel](https://img.shields.io/pypi/wheel/fan-manager)
-![PyPI - Implementation](https://img.shields.io/pypi/implementation/fan-manager)
+[Pages](https://knuckles-team.github.io/fan-manager/) | [Canopy](https://knuckles-team.github.io/architecture/#repo=fan-manager) | [Organization](https://knuckles-team.github.io/)
 
-> **Documentation** — Installation, deployment, and usage across the API, CLI, MCP,
-> and A2A agent interfaces are maintained in the
-> [official documentation](https://knuckles-team.github.io/fan-manager/).
+[![PyPI](https://img.shields.io/pypi/v/fan-manager)](https://pypi.org/project/fan-manager/) [![License](https://img.shields.io/pypi/l/fan-manager)](LICENSE) [![CI](https://github.com/Knuckles-Team/fan-manager/actions/workflows/connector.yml/badge.svg)](https://github.com/Knuckles-Team/fan-manager/actions/workflows/connector.yml)
 
----
+Read temperatures and sensors, set fan speed and control power, boot device and event logs of servers through their management controllers (IPMI).
 
-## Overview
+## What you can ask
 
-**Fan Manager** controls the fan speed of Dell PowerEdge servers based on CPU
-temperature. It is a **local** tool: it reads temperatures via `lm-sensors`
-(`sensors -j`) and drives the server's BMC via `ipmitool` raw commands. It ships
-as a CLI, a Model Context Protocol (MCP) server, and an integrated A2A agent for
-the [`scion-sdk`](https://github.com/Knuckles-Team/scion-sdk) ecosystem.
+- What is the hottest CPU core temperature on this server right now?
+- Set the fans to 40 percent and tell me whether the temperature holds.
+- Is the server on node-b powered on, and what does its event log say?
 
-Because fan control happens against the local host, **no service URL or token is
-required** — the connector degrades to a no-op/local config for authentication.
-
----
-
-## Key Features
-
-- **Temperature-Driven Curve:** Logarithmic CPU-temperature-to-fan-speed scaling with configurable min/max bounds and intensity.
-- **Consolidated Action-Routed MCP Tools:** Two togglable tool modules (`temperature`, `fan-control`) minimize token overhead in LLM contexts.
-- **Fail-Safe Defaults:** On a temperature read error during automatic control, the fans default to maximum.
-- **Integrated Agent:** Built-in Pydantic AI agent supporting the Agent Control Protocol (ACP) and Web UI (AG-UI).
-
----
-
-## CLI
-
-The classic continuous service that polls temperature and adjusts the fans:
+## Use it through Arbora
 
 ```bash
-fan-manager --intensity 5 --cold 50 --warm 80 --slow 5 --fast 100 --poll-rate 24
+arbora plugin install --harness <harness>
 ```
 
-| Flag | Meaning |
-|------|---------|
-| `-i, --intensity` | Temperature power intensity (scales logarithmically, 0-10) |
-| `-c, --cold` | Minimum temperature for fan scaling (°C) |
-| `-w, --warm` | Maximum temperature for fan scaling (°C) |
-| `-s, --slow` | Minimum fan speed (0-100) |
-| `-f, --fast` | Maximum fan speed (0-100) |
-| `-p, --poll-rate` | Temperature poll rate in seconds |
+`<harness>` is one of `claude-code`, `opencode`, `codex`, `grok`. Then ask your harness to find the tools: `find(intent="Fan Manager tools")`. Arbora serves this connector as the fleet server `fan-manager`.
 
-> Requires `ipmitool` and `lm-sensors` installed on the host, and privileges to
-> issue raw IPMI commands to the BMC.
+If `find` does not list the tools, the connector is not enabled in your Arbora yet. Ask the operator of your Arbora to enable `fan-manager`, or start it yourself as below.
 
----
-
-## MCP
-
-This server uses dynamic Action-Routed tools to optimize token overhead and
-maximize IDE compatibility.
-
-### Available MCP Tools
-
-_Auto-generated from the live MCP server — do not edit by hand._
-
-<!-- MCP-TOOLS-TABLE:START -->
-
-#### Condensed action-routed tools (`MCP_TOOL_MODE=condensed`)
-
-| MCP Tool | Toggle Env Var | Description |
-|----------|----------------|-------------|
-| `fan_ingest_telemetry_temperature` | `KGTOOL` | Ingest the current CPU temperature into medulla as a typed node. |
-| `fan_ingest_telemetry_sensors` | `KGTOOL` | Ingest the IPMI sensor table into medulla as typed nodes. |
-
-#### Verbose 1:1 API-mapped tools (`MCP_TOOL_MODE=verbose` or `both`)
-
-<details>
-<summary>5 per-operation tools — one per public API method (click to expand)</summary>
-
-| MCP Tool | Toggle Env Var | Description |
-|----------|----------------|-------------|
-| `fan_manager_auto_set_fan_speed` | `APITOOL` | Adjust fan speed automatically from the current temperature (CONCEPT:FM-OS.governance.service-writes-fan-level). |
-| `fan_manager_get_core_temp` | `APITOOL` | Return the highest core temperature from a sensors mapping (CONCEPT:FM-OS.governance.service-reads-temperature-through). |
-| `fan_manager_get_temp` | `APITOOL` | Return the current highest CPU core temperature (CONCEPT:FM-OS.governance.service-reads-temperature-through). |
-| `fan_manager_set_fan` | `APITOOL` | Set the fan to a fixed level (0-100) (CONCEPT:FM-OS.governance.service-writes-fan-level). |
-
-</details>
-
-_9 action-routed tool(s) · 5 verbose 1:1 tool(s). Each is enabled unless its `<DOMAIN>TOOL` toggle is set false; `MCP_TOOL_MODE` selects the surface (**`intent` default** — the six verb-tools, granular set loaded on demand · `condensed` action-routed · `verbose` 1:1 · `both`). Auto-generated — do not edit._
-<!-- MCP-TOOLS-TABLE:END -->
-
-### Dynamic Tool Selection & Visibility
-
-This MCP server supports dynamic toolset selection and visibility filtering at
-runtime, so the operator can restrict the exposed tools and avoid blowing up the LLM's
-context window. Configure filtering via:
-
-- **CLI Arguments:** `--tools` / `--toolsets` (and `--disabled-tools` / `--disabled-toolsets`).
-- **Environment Variables:** `MCP_ENABLED_TOOLS` / `MCP_DISABLED_TOOLS`, `MCP_ENABLED_TAGS` / `MCP_DISABLED_TAGS`.
-- **HTTP Headers:** `x-mcp-enabled-tools` / `x-mcp-disabled-tags`, etc.
-- **Query Parameters:** `?tools=tool1,tool2` or `?tags=fan-control`.
-
----
-
-### MCP Configuration Examples
-
-<!-- MCP-CONFIG-EXAMPLES:START -->
-
-> **Install the connector-focused `[mcp]` extra.** Examples use `fan-manager[mcp]` to add
-> FastMCP / FastAPI through `scion-sdk[mcp]`; the required Meristem core
-> still carries `medulla[full]`. The `[agent-runtime]` extra additionally
-> enables model orchestration.
-
-#### stdio Transport (local IDEs — Cursor, Claude Desktop, VS Code)
-
-```json
-{
-  "mcpServers": {
-    "fan-manager-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "fan-manager[mcp]",
-        "fan-manager-mcp"
-      ],
-      "env": {
-        "MCP_TOOL_MODE": "intent",
-        "ENABLE_DELEGATION": "False",
-        "FAN_CONTROLTOOL": "True",
-        "FAN_MANAGER_HOSTS": "node-a,node-b,node-c,node-d",
-        "FAN_MANAGER_KG_AGGREGATE_S": "3600",
-        "FAN_MANAGER_KG_INGEST": "true",
-        "FAN_MANAGER_POLICY_FILE": "/policy/fan-policy.json",
-        "FAN_MANAGER_POLICY_REFRESH": "20",
-        "IPMITOOL_PATH": "ipmitool",
-        "KGTOOL": "True",
-        "SENSORS_PATH": "sensors",
-        "TEMPERATURETOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Runtime references require an alias-aware launcher such as Arbora. Other
-launchers must omit those entries and inject the resolved values through their
-own runtime secret boundary.
-
-#### Streamable-HTTP Transport (networked / production)
-
-```json
-{
-  "mcpServers": {
-    "fan-manager-mcp": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "fan-manager[mcp]",
-        "fan-manager-mcp",
-        "--transport",
-        "streamable-http",
-        "--port",
-        "8000"
-      ],
-      "env": {
-        "TRANSPORT": "streamable-http",
-        "HOST": "127.0.0.1",
-        "PORT": "8000",
-        "MCP_TOOL_MODE": "intent",
-        "ENABLE_DELEGATION": "False",
-        "FAN_CONTROLTOOL": "True",
-        "FAN_MANAGER_HOSTS": "node-a,node-b,node-c,node-d",
-        "FAN_MANAGER_KG_AGGREGATE_S": "3600",
-        "FAN_MANAGER_KG_INGEST": "true",
-        "FAN_MANAGER_POLICY_FILE": "/policy/fan-policy.json",
-        "FAN_MANAGER_POLICY_REFRESH": "20",
-        "IPMITOOL_PATH": "ipmitool",
-        "KGTOOL": "True",
-        "SENSORS_PATH": "sensors",
-        "TEMPERATURETOOL": "True"
-      }
-    }
-  }
-}
-```
-
-Alternatively, connect to a pre-deployed Streamable-HTTP instance by `url`:
-
-```json
-{
-  "mcpServers": {
-    "fan-manager-mcp": {
-      "url": "http://localhost:8000/fan-manager-mcp/mcp"
-    }
-  }
-}
-```
-
-Run a reviewed container image as a least-privilege stdio child (no
-listener or published port):
+Without Arbora, install the package and start the server yourself:
 
 ```bash
-docker run -i --rm \
-  --read-only \
-  --cap-drop=ALL \
-  --security-opt=no-new-privileges \
-  --pids-limit=256 \
-  --tmpfs /tmp:rw,noexec,nosuid,nodev,size=64m \
-  -e TRANSPORT=stdio \
-  -e MCP_TOOL_MODE=intent \
-  -e ENABLE_DELEGATION=False \
-  -e FAN_CONTROLTOOL=True \
-  -e FAN_MANAGER_HOSTS=node-a,node-b,node-c,node-d \
-  -e FAN_MANAGER_KG_AGGREGATE_S=3600 \
-  -e FAN_MANAGER_KG_INGEST=true \
-  -e FAN_MANAGER_POLICY_FILE=/policy/fan-policy.json \
-  -e FAN_MANAGER_POLICY_REFRESH=20 \
-  -e IPMITOOL_PATH=ipmitool \
-  -e KGTOOL=True \
-  -e SENSORS_PATH=sensors \
-  -e TEMPERATURETOOL=True \
-  registry.example.invalid/fan-manager@sha256:<digest> fan-manager-mcp
+pip install fan-manager
+fan-manager --transport stdio
 ```
 
-For containerized network HTTP, supply an authenticated TLS ingress (or
-direct server TLS), exact `MCP_ALLOWED_HOSTS`, and an exact trusted-proxy
-CIDR policy through the operator-owned deployment profile. The generator
-does not emit an unauthenticated non-loopback listener.
+## Example
 
-_Auto-generated from the code-read env surface (`MCP_TOOL_MODE` + package vars) — do not edit._
-<!-- MCP-CONFIG-EXAMPLES:END -->
+Returns the highest CPU core temperature the server reports; nothing is changed.
 
-<!-- BEGIN GENERATED: additional-deployment-options -->
-### Additional Deployment Options
+```python
+act(
+    op="fleet.call",
+    params={
+        "server": "fan-manager",
+        "tool": "fan_manager_get_temp",
+        "arguments": {},
+    },
+)
+```
 
-`fan-manager` can run as a local stdio process or container, or behind a remote
-network boundary. The
-[Deployment guide](https://knuckles-team.github.io/fan-manager/deployment/) carries
-the detailed transport contract.
+## Tools by purpose
 
-- **Local container** — launch a reviewed immutable image as a least-privilege
-  stdio child with no listener or published port.
-- **Remote URL** — connect through an operator-supplied authenticated HTTPS
-  ingress. Keep its URL, outbound identity references, trust profile, and exact
-  `MCP_ALLOWED_HOSTS` in `AgentConfig`.
-<!-- END GENERATED: additional-deployment-options -->
+36 tools; 16 only read and change nothing. The last column names every tool that changes or removes data.
 
----
+| Purpose | What you can do | Tools that change or remove data |
+|---|---|---|
+| Temperature | Read the current highest CPU core temperature. | none |
+| Fan control | Set the fans to a fixed level or let them follow the temperature automatically. | `fan_manager_auto_set_fan_speed`, `fan_manager_set_fan` |
+| Sensors | List the management controller's sensors, readings and thresholds, in full or by type. | none |
+| Power | Read the power state, power on, soft shut down, power off, power cycle or hard reset a server. | `fan_manager_ipmi_power_cycle`, `fan_manager_ipmi_power_off`, `fan_manager_ipmi_power_on`, `fan_manager_ipmi_power_reset`, `fan_manager_ipmi_power_soft` |
+| Event log | Read the system event log and its capacity, or clear it. | `fan_manager_ipmi_sel_clear` |
+| Chassis | Blink the identify light or choose the next boot device. | `fan_manager_ipmi_chassis_identify`, `fan_manager_ipmi_chassis_set_boot_device` |
+| Controller | Read controller firmware information, run its self-test or reset it, and read the inventory facts. | `fan_manager_ipmi_mc_reset_cold`, `fan_manager_ipmi_mc_reset_warm` |
+| Controller network and console | Read or set the controller's network parameters, read or close Serial-over-LAN sessions, send raw commands. | `fan_manager_ipmi_lan_set`, `fan_manager_ipmi_send_raw`, `fan_manager_ipmi_sol_deactivate` |
+| Controller users | List controller users, enable or disable them and set their passwords. | `fan_manager_ipmi_user_disable`, `fan_manager_ipmi_user_enable`, `fan_manager_ipmi_user_set_password` |
+| Knowledge graph | Load the current temperature and the full sensor table into the knowledge graph. | `fan_ingest_telemetry_sensors`, `fan_ingest_telemetry_temperature` |
 
-## Agent
+## Settings
 
-This repository features a fully integrated Pydantic AI Graph Agent. It
-communicates over the **Agent Control Protocol (ACP)** and interacts with the
-**Agent Web UI (AG-UI)** and Terminal interface.
+| Setting | Required | What it does |
+|---|---|---|
+| `FAN_MANAGER_HOSTS` | no | Comma-separated nodes to control from one place; each node runs a small agent. Leave unset to control the local machine. |
+| `FAN_MANAGER_NODE_API_TOKEN` | no | Bearer token that nodes require and the connector sends. |
+| `FAN_MANAGER_NODE_URL_TEMPLATE` | no | Address pattern used to reach each node named in FAN_MANAGER_HOSTS. |
+| `FAN_MANAGER_CURVE` | no | Temperature to fan level curve used for automatic fan speed. |
+| `FAN_MANAGER_POLICY_FILE` | no | Path to a JSON fan policy file. |
+| `IPMITOOL_PATH` | no | Path to the ipmitool program (default: ipmitool on the path). |
+| `FAN_MANAGER_NOTIFY_URL` | no | Address that receives alerts about hot or failing nodes. |
 
-### Running the Agent CLI
+Transport, port, TLS profile and telemetry settings that every connector shares come from the SDK (`SCION_*` and `MCP_*`; see the scion-sdk documentation). Secrets are never written to logs.
+
+## Development
 
 ```bash
-fan-manager-agent --provider openai --model-id gpt-4o
+scripts/bootstrap.sh
+uv run pytest
 ```
 
-### Docker Compose Orchestration
+Architecture and the full environment-variable reference are in [`docs/`](docs/).
 
-The `docker/agent.compose.yml` configures the Agent, Web UI, and Terminal
-Interface alongside the MCP server. See
-[docs/deployment.md](docs/deployment.md) for the full Compose stack.
+## License
 
----
-
-## Security & Governance
-
-Built directly upon the enterprise-ready
-[`scion-sdk`](https://github.com/Knuckles-Team/scion-sdk) core,
-standard security parameters are fully supported:
-
-### Access Control & Policy Enforcement
-- **Eunomia Policies:** Fine-grained, policy-driven tool authorization (`none`, `embedded`, or `remote`).
-- **OIDC Token Delegation:** Optional RFC 8693 token exchange (inert by default — Fan Manager is a local tool).
-
-### Runtime Security Grid
-| Feature | Feature | Enablement |
-|---------|---------------|------------|
-| **Tool Guard** | Sensitivity inspection with human-in-the-loop validation | Enabled by default |
-| **Prompt Injection Defense** | Input scanning, repetition monitoring, and recursive loop blocks | Enabled by default |
-| **Context Safety Guard** | Stuck-loop detectors and contextual overflow preemptive alerts | Enabled by default |
-
----
-
-## Environment Variables
-
-<!-- ENV-VARS-TABLE:START -->
-
-#### Package environment variables
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `HOST` | `0.0.0.0` |  |
-| `PORT` | `8000` |  |
-| `TRANSPORT` | `stdio` | options: stdio, streamable-http, sse |
-| `AUTH_TYPE` | `none` | auth strategy for the scion-sdk MCP factory |
-| `FASTMCP_LOG_LEVEL` | `INFO` |  |
-| `KGTOOL` | `True` | register the native KG ingestion tool (fan_ingest_telemetry_temperature, fan_ingest_telemetry_sensors) |
-| `FAN_MANAGER_KG_INGEST` | `true` | default-on best-effort thermal-sample ingestion in the control loop |
-| `FAN_MANAGER_KG_AGGREGATE_S` | `3600` | window (s) over which samples distill to ONE :ThermalTrend node |
-| `FAN_MANAGER_HOST` | — | optional host/BMC label stamped on ingested :ManagedHost provenance |
-| `FAN_MANAGER_HOSTS` | `node-a,node-b,node-c,node-d` | hosts the derivation pass learns/recommends over |
-| `FAN_MANAGER_CURVE` | — | JSON override of the "current" curve, e.g. {"cold":55,"warm":80,"slow":10,"fast":100,"poll":24} |
-| `FAN_MANAGER_NOTIFY_URL` | — | best-effort webhook for thermal-anomaly notifications (e.g. the alert-bridge) |
-| `FAN_MANAGER_POLICY_FILE` | `/policy/fan-policy.json` | mounted JSON of approved per-host policies the control loop applies |
-| `FAN_MANAGER_POLICY_REFRESH` | `20` | re-read the approved policy every N control-loop ticks (0 = never) |
-| `IPMITOOL_PATH` | `ipmitool` | Fan Manager drives the host's BMC and lm-sensors locally. |
-| `SENSORS_PATH` | `sensors` |  |
-| `ENABLE_OTEL` | `True` |  |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:8080/api/public/otel` |  |
-| `OTEL_EXPORTER_OTLP_PUBLIC_KEY_REF` | `secret://telemetry/otlp-public-key` |  |
-| `OTEL_EXPORTER_OTLP_SECRET_KEY_REF` | `secret://telemetry/otlp-secret-key` |  |
-| `OTEL_EXPORTER_OTLP_PROTOCOL` | `http/protobuf` |  |
-| `ENABLE_DELEGATION` | `False` | OIDC Bearer-token delegation (inert by default — Fan Manager is a local tool). |
-| `EUNOMIA_TYPE` | `none` | options: none, embedded, remote |
-| `EUNOMIA_POLICY_FILE` | `mcp_policies.json` |  |
-| `EUNOMIA_REMOTE_URL` | `http://eunomia-server:8000` |  |
-
-#### Inherited scion-sdk variables (apply to every connector)
-
-| Variable | Example | Description |
-|----------|---------|-------------|
-| `MCP_TOOL_MODE` | `intent` | Tool surface: `intent` \| `condensed` \| `verbose` \| `both` |
-| `MCP_ENABLED_TOOLS` | — | Comma-separated tool allow-list |
-| `MCP_DISABLED_TOOLS` | — | Comma-separated tool deny-list |
-| `MCP_ENABLED_TAGS` | — | Comma-separated tag allow-list |
-| `MCP_DISABLED_TAGS` | — | Comma-separated tag deny-list |
-| `MCP_CLIENT_AUTH` | — | Outbound MCP child auth: `oidc-client-credentials` \| `basic` \| `none` |
-| `OIDC_CLIENT_ID` | — | OIDC client id (service-account auth) |
-| `OIDC_CLIENT_SECRET_REF` | `secret://identity/oidc-client-secret` | Runtime secret reference for the OIDC service account |
-| `MCP_BASIC_AUTH_USERNAME` | — | HTTP Basic username (`MCP_CLIENT_AUTH=basic`) |
-| `MCP_BASIC_AUTH_PASSWORD_REF` | `secret://identity/mcp-basic-password` | Runtime secret reference for HTTP Basic auth (`MCP_CLIENT_AUTH=basic`) |
-| `DEBUG` | `False` | Verbose logging |
-| `PYTHONUNBUFFERED` | `1` | Unbuffered stdout (recommended in containers) |
-| `MCP_URL` | `http://localhost:8000/mcp` | URL of the MCP server the agent connects to |
-| `PROVIDER` | `openai` | LLM provider for the agent |
-| `MODEL_ID` | `gpt-4o` | Model id for the agent |
-| `ENABLE_WEB_UI` | `True` | Serve the AG-UI web interface |
-
-_28 package + 16 inherited variable(s). Auto-generated from `.env.example` + the shared scion-sdk set — do not edit._
-<!-- ENV-VARS-TABLE:END -->
-
-
-Fan Manager reads the following environment variables (all optional — every one
-has a safe default). They can be set in the process environment, in a `.env`
-file (auto-loaded), or in the MCP client's `env` block. See
-[`.env.example`](.env.example) for a ready-to-copy template.
-
-| Variable | Default | Scope | Description |
-|----------|---------|-------|-------------|
-| `HOST` | `0.0.0.0` | MCP server | Bind address for `streamable-http`/`sse` transports. |
-| `PORT` | `8000` | MCP server | Bind port for `streamable-http`/`sse` transports. |
-| `TRANSPORT` | `stdio` | MCP server | Transport: `stdio`, `streamable-http`, or `sse`. |
-| `AUTH_TYPE` | `none` | MCP server | Auth strategy passed to the `scion-sdk` MCP factory (`none` for this local tool). |
-| `FASTMCP_LOG_LEVEL` | `INFO` | MCP server | Log verbosity for the underlying FastMCP server. |
-| `IPMITOOL_PATH` | `ipmitool` | Local tooling | Path/name of the `ipmitool` binary used to drive the BMC. |
-| `SENSORS_PATH` | `sensors` | Local tooling | Path/name of the `lm-sensors` binary used to read temperatures. |
-| `ENABLE_OTEL` | `True` | Observability | Enable OpenTelemetry/logfire instrumentation for the agent. |
-| `ENABLE_DELEGATION` | `False` | Security | Enable OIDC Bearer-token delegation middleware (inert by default — Fan Manager is a local tool). |
-| `EUNOMIA_TYPE` | `none` | Security | Eunomia policy mode: `none`, `embedded`, or `remote`. |
-| `EUNOMIA_POLICY_FILE` | `mcp_policies.json` | Security | Path to the Eunomia policy file when `EUNOMIA_TYPE` is set. |
-
-> **Build-time only (not application config):** `UV_COMPILE_BYTECODE`, `NO_COLOR`,
-> and `TERM` are consumed by the build/runtime environment (Docker image build,
-> terminal rendering) and are not read by the application code.
-
----
-
-## Installation
-
-Pick the extra that matches what the operator want to run:
-
-| Extra | Installs | Use when |
-|-------|----------|----------|
-| `fan-manager[mcp]` | Connector-focused MCP server (`scion-sdk[mcp]` — FastMCP/FastAPI + `medulla[full]`) | The operator only run the **MCP server** (smallest install / image) |
-| `fan-manager[agent]` | Agent runtime (`scion-sdk[agent-runtime,logfire]` — model orchestration + `medulla[full]`) | The operator run the **integrated agent** |
-| `fan-manager[all]` | Everything (`mcp` + `agent` + `logfire`) | Development / both surfaces |
-
-```bash
-# Connector-focused MCP server (includes the shared graph engine)
-uv pip install "fan-manager[mcp]"
-
-# Agent runtime (adds model orchestration to the shared graph engine)
-uv pip install "fan-manager[agent]"
-
-# Everything (development)
-uv pip install "fan-manager[all]"      # or: python -m pip install "fan-manager[all]"
-```
-
-### Container images (`:mcp` vs `:agent`)
-
-One multi-stage `docker/Dockerfile` builds two right-sized images, selected by `--target`:
-
-| Image tag | Build target | Contents | Entrypoint |
-|-----------|--------------|----------|------------|
-| `example/fan-manager:mcp` | `--target mcp` | `fan-manager[mcp]` — **connector-focused**, includes `medulla[full]`; no model-orchestration stack | `fan-manager-mcp` |
-| `example/fan-manager@sha256:<digest>` | `--target agent` (default) | `fan-manager[agent]` — **agent runtime**, model orchestration + `medulla[full]` | `fan-manager-agent` |
-
-```bash
-docker build --target mcp   -t example/fan-manager:mcp    docker/   # connector-focused MCP server
-docker build --target agent -t example/fan-manager:agent-local docker/   # agent runtime
-```
-
-`docker/mcp.compose.yml` runs the connector-focused `:mcp` server; `docker/agent.compose.yml` runs the
-agent (`immutable agent digest`) with a co-located `:mcp` sidecar.
-
-### Knowledge-graph database (`medulla`)
-
-Both `[mcp]` and `[agent]` carry the **medulla** engine through the required
-Meristem core dependency (`medulla[full]`). The `[mcp]` extra keeps
-the server connector-focused; `[agent]` also enables model orchestration. Local
-deployments can use the bundled engine. For production or shared state, run
-**medulla as a dedicated database service** and configure the runtime to use it.
-Deployment recipes (single-node + Raft HA), connection configuration, and architecture
-diagrams are documented in the
-[medulla deployment guide](https://knuckles-team.github.io/medulla/deployment/).
-
----
-
-## Documentation
-
-The complete documentation is published as the
-[official documentation site](https://knuckles-team.github.io/fan-manager/).
-
-| Page | Contents |
-|---|---|
-| [Installation](https://knuckles-team.github.io/fan-manager/installation/) | pip, source, extras, prebuilt Docker image |
-| [Deployment](https://knuckles-team.github.io/fan-manager/deployment/) | run the MCP and agent servers, Compose, env config |
-| [Usage](https://knuckles-team.github.io/fan-manager/usage/) | the MCP tools, the `Api` facade, the CLI |
-| [Overview](https://knuckles-team.github.io/fan-manager/overview/) | the action-routed tool surface and architecture |
-| [Concepts](https://knuckles-team.github.io/fan-manager/concepts/) | concept registry (`CONCEPT:FAN-*`) |
-
----
-
-## Repository Owners
-
-<img width="100%" height="180em" src="https://github-readme-stats.vercel.app/api?username=example&show_icons=true&hide_border=true&&count_private=true&include_all_commits=true" />
-
-![GitHub followers](https://img.shields.io/github/followers/example)
-![GitHub User's stars](https://img.shields.io/github/stars/example)
-
----
-
-## Contribute
-
-Contributions are welcome! Please ensure code quality by running local checks
-before submitting pull requests:
-- Format code using `ruff format .`
-- Lint code using `ruff check .`
-- Validate type-safety with `mypy .`
-- Run test suites using `pytest`
-
-<!-- BEGIN scion-sdk-deployment (generated; do not edit between markers) -->
-
-## Deploy with `scion-sdk-deployment`
-
-Provision this package with the consolidated **`scion-sdk-deployment`**
-workflow. It selects an installed-package, editable-source, or immutable-container
-path; records only runtime secret and TLS-profile references in `AgentConfig`; and
-runs doctor, registration, policy, observability, and rollback gates. Ask your agent
-to **"deploy `fan-manager` with scion-sdk-deployment"**.
-
-| Install mode | Command |
-|------|---------|
-| Installed package | `uv tool install "fan-manager[mcp]"`, then run `fan-manager-mcp` |
-| Editable source | `uv pip install -e ".[agent]"`, then run `fan-manager-mcp` |
-| Immutable container | deploy `registry.example.invalid/fan-manager@sha256:<digest>` through the operator-selected orchestrator |
-
-The repository embeds no deployment profile, credential value, certificate path, or
-environment-specific endpoint. Supply those at runtime through `AgentConfig` and the
-configured secret provider.
-
-<!-- END scion-sdk-deployment -->
-
-<!-- GOVERNED-CAPABILITY:START -->
-## Governed capability contract
-
-This package ships a compact canonical skill surface with specialist procedures
-kept as referenced workflows. The current MCP tools, skill metadata,
-`connector_manifest.yml`, ontology, mappings, shapes, fixtures, migrations,
-tool-schema fingerprints, and certification metadata form one versioned
-capability contract. Validate them together; do not rely on stale tool names or
-historical per-task skill wrappers.
-
-Runtime endpoints, credentials, certificate trust, tenant identity, retention,
-and observability policy are deployment inputs and are never packaged values.
-See [Configuration, trust, and privacy](docs/configuration.md) before enabling a
-network transport, connector ingestion, Arbora delegation, or trace export.
-<!-- GOVERNED-CAPABILITY:END -->
+MIT. See [LICENSE](LICENSE).

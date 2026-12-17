@@ -8,3 +8,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [x] T002 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R002 Ontology rolls up to core.
 - [x] T003 [US2] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R003 The pack extends only the core ontology.
 - [ ] T004 CONN-FAN-MANAGER-CONNECTOR-CONTENT-R004 Serve the surface through the package aggregator: keep the declaration module as the re-export, keep the served surface byte-identical and bind the differential test.
+- [ ] T005 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005 The connector declares what it provides to the core.

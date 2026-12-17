@@ -45,12 +45,18 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 - **FR-001**: Default content. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R001`.
 - **FR-002**: Ontology rolls up to core. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R002`.
 - **FR-003**: The pack extends only the core ontology. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R003`.
+- **FR-004**: BMC administrator agent. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005`.
+- **FR-005**: Fan manager operator agent. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R006`.
+- **FR-006**: Thermal engineer agent: hold server temperatures in range with the quietest safe fan speed. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R007`.
 
 ## Success Criteria
 
 - **SC-001**: `resources/list` includes `skill://` and `ontology://`; `prompts/list` includes each packaged prompt. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R001`.
 - **SC-002**: Every packaged ontology class reaches a core class. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R002`.
 - **SC-003**: The served Turtle declares none of the listed core terms. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R003`.
+- **SC-004**: The prompt `fan-manager-bmc-administrator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005`.
+- **SC-005**: The prompt `fan-manager-operator` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R006`.
+- **SC-006**: The prompt `fan-manager-thermal-engineer` is named by exactly one row that states its outcome, tools, changes, approvals and refusals. Rows: `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R007`.
 
 ## Assumptions
 
@@ -64,3 +70,6 @@ The fleet operator and the engine rely on this behaviour of ``: its pack adds te
 | FR-001 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R001` | [plan.md](plan.md) | T-001 | [test-spec.md](test-spec.md) |
 | FR-002 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R002` | [plan.md](plan.md) | T-002 | [test-spec.md](test-spec.md) |
 | FR-003 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R003` | plan.md Production caller chain | T-003 | tests/test_ontology_extends_core.py::test_pack_declares_no_core_term |
+| FR-004 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005` | [plan.md](plan.md) | T-004 | [test-spec.md](test-spec.md) |
+| FR-005 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R006` | [plan.md](plan.md) | T-005 | [test-spec.md](test-spec.md) |
+| FR-006 | `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R007` | [plan.md](plan.md) | T-006 | [test-spec.md](test-spec.md) |

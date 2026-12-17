@@ -55,6 +55,9 @@ The repository pre-commit hooks apply: `ruff-format`, `connector-standard`, `sec
 1. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R001`: the fan-manager-mcp console script (scion_sdk.cli:serve) loads the scion_sdk.connector entry point fan_manager:connector (fan_manager/__init__.py:90), whose SDK build_server serves the packaged skills, ontology and prompts as resources and prompts.
 2. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R002`: the `fan-manager-mcp` console script (pyproject.toml) loads the `scion_sdk.connector` entry point -> fan_manager/__init__.py::connector -> the SDK default content registration serves the ontology modules, whose root classes extend core classes.
 3. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R003`: the ontology loader reads `fan_manager/ontology/` at server start; the engine imports the served pack and finds no redeclared core term.
+4. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005`: MCP `prompts/list` -> `fan_manager/prompts/fan-manager-bmc-administrator.json` served by the SDK from the package.
+5. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R006`: MCP `prompts/list` -> `fan_manager/prompts/fan-manager-operator.json` served by the SDK from the package.
+6. `CONN-FAN-MANAGER-CONNECTOR-CONTENT-R007`: MCP `prompts/list` -> `fan_manager/prompts/fan-manager-thermal-engineer.json` served by the SDK from the package.
 
 ## Cross-repo seams
 

@@ -11,3 +11,4 @@ Each task line reads `- [ ] T001 [P] [US1] <ID>-R012.4 description`. Order is pr
 - [ ] T005 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R005 BMC administrator agent.
 - [ ] T006 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R006 Fan manager operator agent.
 - [ ] T007 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R007 Thermal engineer agent: hold server temperatures in range with the quietest safe fan speed.
+- [ ] T008 [US1] CONN-FAN-MANAGER-CONNECTOR-CONTENT-R008 The connector declares what it provides to the core.

@@ -1,4 +1,3 @@
 include README.md
-include requirements.txt
 recursive-include fan_manager *.py *.json *.md
 recursive-include prompts *.md

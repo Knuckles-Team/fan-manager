@@ -104,8 +104,10 @@ async def test_ingest_temperature_readings_maps_reading_host_and_setting(ingest)
         host="r820",
         ingest=service,
     )
-    # host + controller + reading + setting = 4 nodes
-    assert res == {"nodes": 4, "edges": 4}
+    # host + controller + reading + setting = 4 nodes; controlsHost, readingForHost,
+    # appliedToHost, triggeredSetting and the host's observes link to its machine-key
+    # anchor (MEDULLA-MACHINE-R004.3, exposed by the engine wheel in MEDULLA-MACHINE-R007)
+    assert res == {"nodes": 4, "edges": 5}
     records = {r.record_id: r for r in transport.requests[0].records}
     rid = "fan:tempreading:r820:2026-07-04T00:00:00Z"
     sid = "fan:setting:r820:2026-07-04T00:00:00Z"
@@ -122,6 +124,7 @@ async def test_ingest_temperature_readings_maps_reading_host_and_setting(ingest)
         "readingForHost",
         "appliedToHost",
         "triggeredSetting",
+        "observes",
     }
 
 
@@ -132,8 +135,9 @@ async def test_ingest_temperature_reading_without_fan_level_omits_setting(ingest
         host="localhost",
         ingest=service,
     )
-    # host + controller + reading = 3 nodes, no setting
-    assert res == {"nodes": 3, "edges": 2}
+    # host + controller + reading = 3 nodes, no setting; controlsHost, readingForHost and
+    # the observes link to the host's machine-key anchor (MEDULLA-MACHINE-R004.3)
+    assert res == {"nodes": 3, "edges": 3}
     assert not any(
         _node_type(r) == "FanSpeedSetting" for r in transport.requests[0].records
     )
@@ -152,8 +156,9 @@ async def test_ingest_fan_settings_maps_setting(ingest):
         host="r710",
         ingest=service,
     )
-    # host + controller + setting = 3 nodes
-    assert res == {"nodes": 3, "edges": 2}
+    # host + controller + setting = 3 nodes; controlsHost, appliedToHost and the observes
+    # link to the host's machine-key anchor (MEDULLA-MACHINE-R004.3)
+    assert res == {"nodes": 3, "edges": 3}
     records = {r.record_id: r for r in transport.requests[0].records}
     sid = "fan:setting:r710:2026-07-04T02:00:00Z"
     assert _node_type(records[sid]) == "FanSpeedSetting"
@@ -169,8 +174,9 @@ async def test_ingest_sensor_readings_classifies_fan_and_temp(ingest):
     )
     assert len(sensors) == 2
     res = await ingest_sensor_readings(sensors, host="r820", ingest=service)
-    # host + controller + 2 sensors = 4 nodes; controlsHost + 2 readingForHost = 3 edges
-    assert res == {"nodes": 4, "edges": 3}
+    # host + controller + 2 sensors = 4 nodes; controlsHost + 2 readingForHost + the
+    # observes link to the host's machine-key anchor (MEDULLA-MACHINE-R004.3) = 4 edges
+    assert res == {"nodes": 4, "edges": 4}
     fan_nodes = [
         r for r in transport.requests[0].records if r.payload.get("sensorType") == "Fan"
     ]

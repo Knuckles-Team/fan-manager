@@ -50,8 +50,13 @@ def _reference_ref(kind: str, raw: str) -> str:
     value = raw.strip()
     if not value:
         raise ValueError(f"{kind}:empty")
-    if value.lower() in {"unknown", "none", "n/a", "to be filled by o.e.m."}:
-        raise ValueError(f"{kind}:placeholder")
+    # A host name has no placeholder list (MEDULLA-MACHINE-R002.1): only labels
+    # of a-z0-9- are accepted, anything else is malformed.
+    if not all(
+        label and all(c.isalnum() and c.isascii() or c == "-" for c in label)
+        for label in value.lower().rstrip(".").split(".")
+    ):
+        raise ValueError(f"{kind}:malformed")
     digest = hashlib.sha256(f"{kind}\n{value}".encode()).hexdigest()[:32]
     return json.dumps(
         {"iri": f"urn:machine-key:{kind}:{digest}", "key": f"{kind}:{value}"}
@@ -148,10 +153,11 @@ async def test_managed_host_rolls_up_and_ingest_observes_the_host_key(
     )
     assert observes[0].target.record_id == expected_anchor
 
-    # 4. A refused key (placeholder) skips the link; the records are still
-    # written.
+    # 4. A refused key (malformed host name) skips the link; the records are
+    # still written. The engine refuses `bad_name` as malformed; a host name has
+    # no placeholder, so a bare name such as `unknown` is a valid key.
     result = await ingest_temperature_readings(
-        _READINGS, host="unknown", ingest=service
+        _READINGS, host="bad_name", ingest=service
     )
     assert result["nodes"] > 0
     request = transport.requests[-1]
